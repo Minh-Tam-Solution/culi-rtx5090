@@ -1,0 +1,5 @@
+{
+  "version": 2,
+  "models": [{ "model": "/models/Muse-Glimmer-1.5-30B-NVFP4.basalt", "alias": "muse" }],
+  "server": { "port": 8080 }
+}

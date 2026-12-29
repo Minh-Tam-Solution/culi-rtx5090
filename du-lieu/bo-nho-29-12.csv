@@ -1,0 +1,9 @@
+model,doan_truoc,luc,vram_mib,ram_con_trong_gib
+muse,1,ranh,19032,100
+muse,1,32 luong,21944,99
+qwen4,1,ranh,22630,80
+qwen4,1,32 luong,25456,81
+mistral,1,ranh,27166,73
+mistral,1,32 luong,31712,72
+muse,0,ranh,16500,100
+qwen4,0,ranh,20838,80

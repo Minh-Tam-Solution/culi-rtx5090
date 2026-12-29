@@ -1,0 +1,24 @@
+services:
+  culi:
+    image: culi:0.11.0
+    entrypoint: ["basalt", "serve", "--config", "/data/basalt_config.json", "--host", "0.0.0.0"]
+    command: ["--api-key-file", "/run/secrets/api_key",
+              "--kv", "int8", "--max-context", "409600", "--fit-max-tokens",
+              "--max-running", "32",
+              "--vision", "dynamic", "--image-remote-only", "--vision-cache-mib", "256"]
+    volumes:
+      - ./data:/data
+      - ./models:/models:ro
+      - ./secrets/api_key:/run/secrets/api_key:ro
+    ports: ["127.0.0.1:8080:8080"]     # chỉ mở cho chính máy này
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    read_only: true
+    tmpfs: ["/tmp:rw,size=8g"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 4096
+    mem_limit: 64g
+    ulimits: { memlock: -1, nofile: 1048576 }

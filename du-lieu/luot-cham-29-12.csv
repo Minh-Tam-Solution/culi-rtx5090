@@ -1,0 +1,8 @@
+model,engine,yeu_cau_cung_luc,mau_du_kien,bo_qua_het_gio,loi_goi,cat_vi_het_token,token_giay_moi_yeu_cau_tb,token_ra_tb,token_ra_trung_vi
+muse,Basalt 0.11.0,8,180,0,0,0,136.8,1127,909
+qwen4,Basalt 0.11.0,8,180,0,0,0,304.4,3112,1530
+mistral,Basalt 0.11.0,8,180,0,0,0,42.7,3829,1819
+qwen2.5-coder-14b,Ollama 0.40.21,4,180,0,0,0,108.4,524,432
+gpt-oss-20b,Ollama 0.40.21,4,180,0,0,0,151.5,1041,914
+qwen2.5-14b,Ollama 0.40.21,4,180,0,0,1,106.1,558,410
+qwen4_ollama,Ollama 0.40.21,1,180,119,0,8,256.0,4189,1883
