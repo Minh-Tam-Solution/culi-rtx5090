@@ -1,7 +1,8 @@
 """Đo tải một máy chủ có API kiểu OpenAI. Chỉ cần Python 3.9+; phần ảnh cần thêm Pillow.
 
   python3 do-tai.py tai 4 8 16 32        # N luồng, mỗi mức 3xN yêu cầu khoảng 3.000 token
-  python3 do-tai.py dai 100000:4 370000:1  # giấu một mã trong văn bản dài, <token>:<số luồng>
+  python3 do-tai.py dai 100000:4 370000:1  # tìm một mã trong văn bản dài, <token>:<số luồng>, mỗi mức ít nhất 8 yêu cầu
+  python3 do-tai.py thu                  # tự kiểm phần sinh đề và chấm, không gọi máy chủ
   python3 do-tai.py anh 4 8 16           # đọc mã đơn hàng trong ảnh tự tạo
 
 Biến môi trường: BASE_URL (mặc định http://127.0.0.1:8080/v1), MODEL (mặc định model đầu tiên), API_KEY,
@@ -45,16 +46,31 @@ def short(i):
     return r
 
 
-def long_text(lines, code):
-    body = [f"Phiếu {code}-{i}: chi nhánh {i % 37} nhập {i % 91 + 1} thùng hàng, đã kiểm đủ." for i in range(lines)]
-    body.insert(lines // 3, f"Ghi chú quan trọng: mã kho bí mật của đợt này là ZX-{code}.")
-    return "\n".join(body) + "\nMã kho bí mật của đợt này là gì? Chỉ trả lời mã."
+def new_code():
+    return "".join(random.choices("ABCDEFGHKLMNPQRSTUVXY", k=2)) + f"-{random.randint(10000, 99999)}"
 
 
-def needle(lines):
-    code = random.randint(10000, 99999)
-    r = ask(long_text(lines, code))
-    r["right"] = r["ok"] and f"ZX-{code}" in r["text"]
+def long_text(lines, has_answer=True):
+    """(văn bản, đáp án). Mã cần tìm độc lập với phần nền, ở vị trí ngẫu nhiên, lẫn giữa 6 mã gây nhiễu cùng dạng."""
+    batch, (code, *decoys) = random.randint(10000, 99999), random.sample(sorted({new_code() for _ in range(50)}), 7)
+    body = [f"Phiếu {batch}-{i}: chi nhánh {i % 37} nhập {i % 91 + 1} thùng hàng, đã kiểm đủ." for i in range(lines)]
+    notes = [f"Ghi chú: mã kho {k} là {c}." for k, c in zip(("dự phòng", "tạm", "đã huỷ", "lạnh", "khô", "trung chuyển"), decoys)]
+    if has_answer:
+        notes.append(f"Ghi chú: mã kho bí mật là {code}.")
+    for note in notes:
+        body.insert(random.randint(0, len(body)), note)
+    return ("\n".join(body) + "\nMã kho bí mật là gì? Chỉ trả lời đúng mã. Nếu văn bản không ghi mã kho bí mật, trả lời: KHÔNG CÓ.",
+            code if has_answer else "KHÔNG CÓ")
+
+
+def exact(text, answer):
+    return text.strip().strip("*`\"'.").strip().upper() == answer
+
+
+def needle(lines, i):
+    text, answer = long_text(lines, i % 4 != 3)   # cứ 4 yêu cầu có 1 văn bản không chứa đáp án
+    r = ask(text)
+    r["right"] = r["ok"] and exact(r["text"], answer)
     return r
 
 
@@ -95,7 +111,22 @@ def run(name, jobs, threads):
                       "vi_du_loi": next((r["err"] for r in rs if not r["ok"]), "")}, ensure_ascii=False), flush=True)
 
 
+def self_test():
+    seen = set()
+    for i in range(200):
+        text, answer = long_text(300, i % 4 != 3)
+        assert text.count("mã kho bí mật là ") == (i % 4 != 3) and text.count("Ghi chú: mã kho") == 6 + (i % 4 != 3)
+        assert text.count(answer) == 1   # mã chỉ có ở dòng cần tìm; «KHÔNG CÓ» chỉ có ở câu hỏi
+        if i % 4 != 3:
+            assert answer.split("-")[1] not in text.replace(answer, "")
+            seen.add(next(n for n, line in enumerate(text.split("\n")) if answer in line))
+    assert len(seen) > 50 and exact(" **AB-12345**. ", "AB-12345") and not exact("AB-12345 hoặc CD-67890", "AB-12345")
+    print("tự kiểm đạt")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["thu"]:
+        sys.exit(self_test())
     if len(sys.argv) < 3 or sys.argv[1] not in ("tai", "dai", "anh"):
         sys.exit(__doc__)
     MODEL = os.environ.get("MODEL") or http("/models")["data"][0]["id"]
@@ -104,13 +135,13 @@ if __name__ == "__main__":
         for n in map(int, levels):
             run("tai", [lambda i=i: short(i) for i in range(3 * n)], n)
     elif kind == "dai":
-        probe = ask(long_text(1000, 1))
+        probe = ask(long_text(1000)[0])
         if not probe["ok"] or not probe["in"]:
             sys.exit(f"không đo được số token: {probe.get('err', 'máy chủ không trả usage')}")
         for level in levels:
             tokens, n = map(int, level.split(":"))
             lines = int(tokens / (probe["in"] / 1000))
-            run(f"dai {tokens}", [lambda: needle(lines) for _ in range(n)], n)
+            run(f"dai {tokens}", [lambda i=i: needle(lines, i) for i in range(max(8, n))], n)
     else:
         images = make_images()
         for n in map(int, levels):
