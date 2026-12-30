@@ -1,6 +1,8 @@
 # Một card 32 GB và một Mac Mini làm được gì? Ghi chép đo đạc, gồm cả chỗ hỏng
 
-*Bản 1.1, 30/12/2026. Số đo từ 20 đến 29/12/2026.*
+*Bản 1.2, 30/12/2026. Số đo từ 20 đến 30/12/2026.*
+
+*Thêm ở bản 1.2: thời gian sửa lỗi có công cụ (mục 4.1), phiên nhiều lượt (mục 4.4), mười bài mẫu công khai kèm câu trả lời thô (mục 4.5 và thư mục `goi-thu/`). Kết luận không đổi.*
 
 *Sửa so với bản 1: kết quả bộ 8 bài sửa lỗi khó (mục 4.1) ghi thiếu mức suy luận; ngày đo của Flint 1.1 và của các mục 4.2, 4.3, 5; điều kiện sử dụng của model. Kết luận không đổi.*
 
@@ -204,6 +206,17 @@ Cùng 60 bài, cùng Basalt 0.11.0, cùng tham số, suy luận thấp cho cả 
 
 **Sửa lỗi thật, có công cụ.** 11 lỗi rút từ lịch sử một kho mã, mỗi lỗi 3 lượt, tối đa 30 bước: Muse và Mistral cùng đạt 33/33. Bộ 8 bài khó hơn, cũng 3 lượt mỗi bài: ở mức suy luận cao, cả hai cùng 22/24; ở mức thấp, Muse 23/24 và Mistral 24/24. Mọi lượt hỏng đều rơi vào cùng một bài. Bộ này không phân biệt được hai model, cũng không cho thấy suy luận nhiều hơn thì tốt hơn.
 
+Chỗ khác nhau là thời gian. Bảng dưới tính tổng thời gian model trả lời trong một việc, 2 việc cùng lúc, suy luận thấp, đo ngày 29/12 (`goi-thu/so-lieu/agent.csv`):
+
+| Bộ | Model | Đạt | Trung bình, trung vị | Token sinh trung bình |
+|---|---|---|---|---|
+| 11 lỗi × 3 lượt | Muse | 33/33 | 23,8 s, 19,8 s | 7.275 |
+| 11 lỗi × 3 lượt | Mistral | 33/33 | 56,8 s, 48,3 s | 11.285 |
+| 8 bài khó × 3 lượt | Muse | 23/24 | 32,1 s, 17,4 s | 9.791 |
+| 8 bài khó × 3 lượt | Mistral | 24/24 | 87,9 s, 39,3 s | 21.432 |
+
+Trong lượt đo này, tính trung bình Mistral lâu hơn Muse 2,4 và 2,7 lần. Tốc độ của Mistral dao động lớn giữa các lượt (mục 6.2), nên đừng coi đây là tỉ lệ cố định.
+
 ### 4.2. Nhiều yêu cầu cùng lúc
 
 Đo ngày 26/12.
@@ -230,6 +243,31 @@ Mục 6.2 có một con số cao hơn (1.895 token/giây ở 32 luồng). Phép 
 | ~399 nghìn token | 1 | 118,6 s | 1/1 |
 
 Đây là phép thử dễ: một chi tiết, văn bản lặp, vài lượt. Nó cho biết máy chạy được, không chứng minh model hiểu tốt tài liệu dài.
+
+### 4.4. Phiên nhiều lượt
+
+Đo ngày 29/12. Mỗi phiên có một lượt đầu kèm mã nguồn dài, rồi 5 lượt hỏi tiếp dùng lại phần đã đọc. Mỗi lượt hỏi tiếp cài một chi tiết phải trả lời đúng. Số trong bảng là trung vị, giây.
+
+| Kịch bản (số token lượt đầu) | Muse: lượt đầu, lượt sau | Mistral: lượt đầu, lượt sau |
+|---|---|---|
+| 1 phiên, ~10 nghìn | 1,52 · 0,36 | 1,72 · 0,44 |
+| 1 phiên, ~55 nghìn | 7,41 · 0,89 | 4,22 · 0,57 |
+| 1 phiên, ~140 nghìn | 24,50 · 0,88 | 9,18 · 0,64 |
+| 4 phiên, ~10 nghìn | 5,67 · 1,48 | 4,85 · 1,26 |
+| 4 phiên trộn độ dài | 15,01 · 1,25 | 12,80 · 1,21 |
+
+Mỗi model trả đúng 54/55 lượt, không yêu cầu nào lỗi. Điều đáng nhớ: chỉ lượt đầu chậm. Khi engine còn giữ phần đã đọc, câu hỏi tiếp theo trên tài liệu 140 nghìn token vẫn xong dưới một giây với một phiên. Chúng tôi chưa đo nhiều phiên dài hơn mức bộ nhớ giữ được.
+
+### 4.5. Mười bài mẫu bạn có thể chạy lại
+
+Bộ 60 bài còn kín, nên chúng tôi viết mười bài mới để công khai. Chúng dễ hơn, dùng để kiểm máy của bạn chạy đúng, không dùng để xếp hạng model. Đo sáng 30/12, trần 14.000 token, 2 yêu cầu cùng lúc:
+
+| Model | Nhiệt độ 0,2 | Nhiệt độ 0 | Chạm trần 14.000 token | Thời gian mỗi câu, trung vị |
+|---|---|---|---|---|
+| Muse 30B, máy chính, suy luận thấp | 19/20 | 10/10 | 0/30 | 1,3 s |
+| Gemma 4 26B, Mac Mini, tắt suy luận | 13/20 | 8/10 | 7/30 | 18,3 s |
+
+Bảy câu chạm trần của Gemma 4 trên Mac Mini cho thấy máy đỡ cần trần trả lời thấp hơn và có người xem lại. Câu trả lời thô nằm trong `goi-thu/so-lieu/`, nên bạn chấm lại được mà không cần GPU.
 
 ## 5. Chỗ hỏng: đọc ảnh
 
@@ -545,6 +583,8 @@ Chúng tôi chia theo mức bằng chứng, để người đọc biết chỗ n
 3. Chạy bộ đo trong thư mục kèm bài: `do-tai.py` cho mục 4.2, 4.3 và 5, `do-luong.py` cho mục 6.2.
 4. Chạy `tinh-so-lieu.py` để ra lại mọi con số của lượt sáng 29/12 từ dòng thô, và `tinh-so-lieu.py du-lieu -29-12-toi` cho lượt tối. Tính lại các khoảng tin cậy từ `diem-60-bai.csv` bằng `tinh-cap.py`. Các khoảng này lấy mẫu ngẫu nhiên, nên đổi hạt giống có thể lệch vài phần mười điểm.
 5. Soạn 20–30 bài từ việc của chính bạn rồi so hai model theo cặp. Bước này đáng giá hơn mọi bảng điểm, kể cả bảng của chúng tôi.
+
+Muốn kiểm nhanh máy của mình, chạy mười bài mẫu theo `goi-thu/README.md`. Chỉ chấm trong container không mạng, vì đó là mã do model viết.
 
 Bộ 60 bài gốc chưa công khai, vì chúng tôi còn dùng để chọn model lần sau.
 
