@@ -13,6 +13,7 @@ Kho này đi kèm bài viết [`bai-viet.md`](bai-viet.md). Nó chứa cấu hì
 | `cong-cu/tinh-so-lieu.py` | tính mọi con số của hai lượt 29/12/2026 từ dòng thô |
 | `cong-cu/tinh-cap.py` | so các model theo cặp trên điểm ngày 20/12/2026 |
 | `du-lieu/` | số thô, xem bảng dưới |
+| `goi-thu/` | mười bài mẫu công khai, script gọi và chấm, câu trả lời thô, số của mục 4.1, 4.4 và 4.5 |
 | `hinh/` | 4 ảnh và script vẽ |
 
 | Tệp trong `du-lieu/` | Mỗi dòng là |
@@ -80,5 +81,5 @@ Lượt 29/12/2026 dùng Basalt 0.11.0 với `--kv int8 --max-context 131072 --m
 
 ## Giấy phép
 
-- Mã và cấu hình (`cong-cu/`, `cau-hinh/`, `hinh/ve-hinh.py`): MIT, xem [`LICENSE`](LICENSE).
-- Bài viết, số liệu và ảnh (`README.md`, `bai-viet.md`, `du-lieu/`, `hinh/*.png`): © 2026 Minh Tam Solution, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.vi). Dùng lại được, kể cả thương mại, miễn là ghi nguồn và nêu chỗ đã sửa.
+- Mã và cấu hình (`cong-cu/`, `cau-hinh/`, `goi-thu/*.py`, `hinh/ve-hinh.py`): MIT, xem [`LICENSE`](LICENSE).
+- Bài viết, số liệu và ảnh (`README.md`, `bai-viet.md`, `du-lieu/`, `goi-thu/README.md`, `goi-thu/so-lieu/`, `hinh/*.png`): © 2026 Minh Tam Solution, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.vi). Dùng lại được, kể cả thương mại, miễn là ghi nguồn và nêu chỗ đã sửa.

@@ -1,6 +1,10 @@
 # Một card 32 GB và một Mac Mini làm được gì? Ghi chép đo đạc, gồm cả chỗ hỏng
 
-*Bản 1, 30/12/2026. Số đo ngày 20 và 29/12/2026.*
+*Bản 1.2, 30/12/2026. Số đo từ 20 đến 30/12/2026.*
+
+*Thêm ở bản 1.2: thời gian sửa lỗi có công cụ (mục 4.1), phiên nhiều lượt (mục 4.4), mười bài mẫu công khai kèm câu trả lời thô (mục 4.5 và thư mục `goi-thu/`). Kết luận không đổi.*
+
+*Sửa so với bản 1: kết quả bộ 8 bài sửa lỗi khó (mục 4.1) ghi thiếu mức suy luận; ngày đo của Flint 1.1 và của các mục 4.2, 4.3, 5; điều kiện sử dụng của model. Kết luận không đổi.*
 
 ## Tóm tắt
 
@@ -48,7 +52,7 @@ docker build -t culi:0.11.0 --build-arg BASALT_MODELS="qwen4exp;museglimmer;mist
 
 Bản chúng tôi chạy không sửa mã engine: so với tag `v0.11.0`, kho của chúng tôi chỉ thêm công thức dựng và script vận hành, và bỏ các tệp CI. Muốn chạy thêm Qwen3.8 27B thì phải thêm họ `qwen35` vào `BASALT_MODELS`; thiếu nó, container dừng ngay khi nạp. Công thức dựng khác bản gốc ở ba điểm: chỉ dựng các họ model cần dùng, ghim ảnh nền CUDA 13.4.3 theo mã băm, và biên dịch 8 luồng.
 
-Model là Muse Glimmer 1.5 30B, giấy phép Apache-2.0 theo tài liệu của engine. Tải và kiểm tệp (19.307.681.408 byte):
+Model là Muse Glimmer 1.5 30B, giấy phép Apache-2.0; người dùng còn phải theo chính sách sử dụng của Meta, theo trang của gói model. Tải và kiểm tệp (19.307.681.408 byte):
 
 ```bash
 hf download jesdga/Muse-Glimmer-1.5-Basalt \
@@ -153,7 +157,7 @@ Vài từ dùng trong bài:
 | Muse 30B, suy luận cao | dense | 0.10.0 | 120/120 | 93,3 % (86,7–98,3) |
 | Muse 30B, suy luận thấp (đang dùng) | dense | 0.10.0 | 120/120 | 90,0 % (83,3–95,8) |
 | Muse 30B, thấp, đệm `nvfp4` | dense | 0.10.0 | 120/120 | 85,0 % (76,7–92,5) |
-| Flint 1.1 | chưa kiểm | bản thử | **92/120** | 80,8 % (71,7–90,0) |
+| Flint 1.1 (đo 28/12) | chưa kiểm | bản thử | **92/120** | 80,8 % (71,7–90,0) |
 | Qwen4 35B-A3B (model cũ), suy luận mặc định | MoE | 0.10.0 | 240/240 | 78,3 % (70,0–85,8) |
 | Qwen3.8 27B, suy luận thấp | dense | 0.10.0 | **78/120** | 74,2 % (63,3–84,2) |
 
@@ -200,9 +204,22 @@ Cùng 60 bài, cùng Basalt 0.11.0, cùng tham số, suy luận thấp cho cả 
 - Thời gian mỗi bài của Mistral trong bảng này là của buổi sáng, lúc nó chạy chậm hơn hẳn buổi tối (mục 6.2). Chúng tôi không chấm lại buổi tối.
 - Có một bài mà cả bốn model trượt ở mọi lượt vì dùng thư viện lịch bị cấm. Đó là luật của bộ chấm, không hẳn là model không giải được.
 
-**Sửa lỗi thật, có công cụ.** 11 lỗi rút từ lịch sử một kho mã, mỗi lỗi 3 lượt, tối đa 30 bước: Muse và Mistral cùng đạt 33/33. Bộ 8 bài khó hơn: cùng 22/24, và cùng hỏng ở đúng một bài. Bộ này không phân biệt được hai model.
+**Sửa lỗi thật, có công cụ.** 11 lỗi rút từ lịch sử một kho mã, mỗi lỗi 3 lượt, tối đa 30 bước: Muse và Mistral cùng đạt 33/33. Bộ 8 bài khó hơn, cũng 3 lượt mỗi bài: ở mức suy luận cao, cả hai cùng 22/24; ở mức thấp, Muse 23/24 và Mistral 24/24. Mọi lượt hỏng đều rơi vào cùng một bài. Bộ này không phân biệt được hai model, cũng không cho thấy suy luận nhiều hơn thì tốt hơn.
+
+Chỗ khác nhau là thời gian. Bảng dưới tính tổng thời gian model trả lời trong một việc, 2 việc cùng lúc, suy luận thấp, đo ngày 29/12 (`goi-thu/so-lieu/agent.csv`):
+
+| Bộ | Model | Đạt | Trung bình, trung vị | Token sinh trung bình |
+|---|---|---|---|---|
+| 11 lỗi × 3 lượt | Muse | 33/33 | 23,8 s, 19,8 s | 7.275 |
+| 11 lỗi × 3 lượt | Mistral | 33/33 | 56,8 s, 48,3 s | 11.285 |
+| 8 bài khó × 3 lượt | Muse | 23/24 | 32,1 s, 17,4 s | 9.791 |
+| 8 bài khó × 3 lượt | Mistral | 24/24 | 87,9 s, 39,3 s | 21.432 |
+
+Trong lượt đo này, tính trung bình Mistral lâu hơn Muse 2,4 và 2,7 lần. Tốc độ của Mistral dao động lớn giữa các lượt (mục 6.2), nên đừng coi đây là tỉ lệ cố định.
 
 ### 4.2. Nhiều yêu cầu cùng lúc
+
+Đo ngày 26/12.
 
 | Luồng | Số yêu cầu | Tổng token/giây | Chờ trung vị | Chờ lâu nhất | Lỗi / trả lời sai |
 |---|---|---|---|---|---|
@@ -217,6 +234,8 @@ Mục 6.2 có một con số cao hơn (1.895 token/giây ở 32 luồng). Phép 
 
 ### 4.3. Tài liệu dài
 
+Đo ngày 26/12.
+
 | Độ dài | Yêu cầu cùng lúc | Thời gian chờ trung vị | Tìm đúng |
 |---|---|---|---|
 | ~107 nghìn token | 4 | 42,9 s | 4/4 |
@@ -225,7 +244,34 @@ Mục 6.2 có một con số cao hơn (1.895 token/giây ở 32 luồng). Phép 
 
 Đây là phép thử dễ: một chi tiết, văn bản lặp, vài lượt. Nó cho biết máy chạy được, không chứng minh model hiểu tốt tài liệu dài.
 
+### 4.4. Phiên nhiều lượt
+
+Đo ngày 29/12. Mỗi phiên có một lượt đầu kèm mã nguồn dài, rồi 5 lượt hỏi tiếp dùng lại phần đã đọc. Mỗi lượt hỏi tiếp cài một chi tiết phải trả lời đúng. Số trong bảng là trung vị, giây.
+
+| Kịch bản (số token lượt đầu) | Muse: lượt đầu, lượt sau | Mistral: lượt đầu, lượt sau |
+|---|---|---|
+| 1 phiên, ~10 nghìn | 1,52 · 0,36 | 1,72 · 0,44 |
+| 1 phiên, ~55 nghìn | 7,41 · 0,89 | 4,22 · 0,57 |
+| 1 phiên, ~140 nghìn | 24,50 · 0,88 | 9,18 · 0,64 |
+| 4 phiên, ~10 nghìn | 5,67 · 1,48 | 4,85 · 1,26 |
+| 4 phiên trộn độ dài | 15,01 · 1,25 | 12,80 · 1,21 |
+
+Mỗi model trả đúng 54/55 lượt, không yêu cầu nào lỗi. Điều đáng nhớ: chỉ lượt đầu chậm. Khi engine còn giữ phần đã đọc, câu hỏi tiếp theo trên tài liệu 140 nghìn token vẫn xong dưới một giây với một phiên. Chúng tôi chưa đo nhiều phiên dài hơn mức bộ nhớ giữ được.
+
+### 4.5. Mười bài mẫu bạn có thể chạy lại
+
+Bộ 60 bài còn kín, nên chúng tôi viết mười bài mới để công khai. Chúng dễ hơn, dùng để kiểm máy của bạn chạy đúng, không dùng để xếp hạng model. Đo sáng 30/12, trần 14.000 token, 2 yêu cầu cùng lúc:
+
+| Model | Nhiệt độ 0,2 | Nhiệt độ 0 | Chạm trần 14.000 token | Thời gian mỗi câu, trung vị |
+|---|---|---|---|---|
+| Muse 30B, máy chính, suy luận thấp | 19/20 | 10/10 | 0/30 | 1,3 s |
+| Gemma 4 26B, Mac Mini, tắt suy luận | 13/20 | 8/10 | 7/30 | 18,3 s |
+
+Bảy câu chạm trần của Gemma 4 trên Mac Mini cho thấy máy đỡ cần trần trả lời thấp hơn và có người xem lại. Câu trả lời thô nằm trong `goi-thu/so-lieu/`, nên bạn chấm lại được mà không cần GPU.
+
 ## 5. Chỗ hỏng: đọc ảnh
+
+Đo ngày 26 và 27/12.
 
 | Cấu hình | 4 luồng | 8 luồng | 16 luồng | 32 luồng |
 |---|---|---|---|---|
@@ -489,7 +535,7 @@ Chúng tôi chia theo mức bằng chứng, để người đọc biết chỗ n
 
 | Việc | Doanh nghiệp | Cá nhân | Căn cứ |
 |---|---|---|---|
-| Viết và sửa mã nhỏ, có bộ kiểm thử | trợ lý cho đội dev, người đọc lại trước khi đưa vào | công cụ tự động, học lập trình | **đã đo**: 90,0 % và 91,7 % ở bộ 60 bài; 33/33 và 22/24 ở bài sửa lỗi |
+| Viết và sửa mã nhỏ, có bộ kiểm thử | trợ lý cho đội dev, người đọc lại trước khi đưa vào | công cụ tự động, học lập trình | **đã đo**: 90,0 % và 91,7 % ở bộ 60 bài; 33/33 và 23/24 ở bài sửa lỗi, suy luận thấp |
 | Tra và trích ý trong tài liệu dài | hợp đồng, quy trình, biên bản | sách, tài liệu học | **đo một phần**: tìm đúng chi tiết tới ~400 nghìn token, nhưng phép thử dễ |
 | Đọc chữ trong ảnh, hoá đơn, đơn hàng | nhập liệu nháp, có người đối chiếu | ghi chi tiêu, chép tài liệu | **đo một phần**: đọc đúng ảnh tự tạo; ảnh chụp thật chưa đo, và còn lỗi bộ nhớ ở mục 5 |
 | Tóm tắt, soạn nháp, dịch | thư, thông báo, biên bản | ghi chú, thư từ | **chưa đo chất lượng** bằng bộ chấm; cần người đọc lại |
@@ -537,6 +583,8 @@ Chúng tôi chia theo mức bằng chứng, để người đọc biết chỗ n
 3. Chạy bộ đo trong thư mục kèm bài: `do-tai.py` cho mục 4.2, 4.3 và 5, `do-luong.py` cho mục 6.2.
 4. Chạy `tinh-so-lieu.py` để ra lại mọi con số của lượt sáng 29/12 từ dòng thô, và `tinh-so-lieu.py du-lieu -29-12-toi` cho lượt tối. Tính lại các khoảng tin cậy từ `diem-60-bai.csv` bằng `tinh-cap.py`. Các khoảng này lấy mẫu ngẫu nhiên, nên đổi hạt giống có thể lệch vài phần mười điểm.
 5. Soạn 20–30 bài từ việc của chính bạn rồi so hai model theo cặp. Bước này đáng giá hơn mọi bảng điểm, kể cả bảng của chúng tôi.
+
+Muốn kiểm nhanh máy của mình, chạy mười bài mẫu theo `goi-thu/README.md`. Chỉ chấm trong container không mạng, vì đó là mã do model viết.
 
 Bộ 60 bài gốc chưa công khai, vì chúng tôi còn dùng để chọn model lần sau.
 
