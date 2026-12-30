@@ -18,4 +18,4 @@ docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --user 65
   -v "$PWD:/g:ro" -w /g python:3.12-slim python -B cham.py tra-loi.jsonl
 ```
 
-Chấm nghĩa là chạy mã do model viết: luôn dùng container không mạng như trên. Chấm lại số của chúng tôi thì thay `tra-loi.jsonl` bằng `so-lieu/mau-muse-s1.jsonl`. Lệch một vài bài khi tự gọi model là bình thường, vì không đặt hạt giống.
+Chấm nghĩa là chạy mã do model viết: luôn dùng container không mạng như trên. Bộ chấm không chống được mã cố tình gian lận, vì đáp án nằm cùng thư mục; đừng dùng nó để xếp hạng. Chấm lại số của chúng tôi thì thay `tra-loi.jsonl` bằng `so-lieu/mau-muse-s1.jsonl`. Lệch một vài bài khi tự gọi model là bình thường, vì không đặt hạt giống.

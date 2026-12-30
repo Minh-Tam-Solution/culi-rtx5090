@@ -3,7 +3,9 @@
 #   python cham.py --tu-kiem   (chấm lời giải mẫu, phải đạt hết)
 import ast, collections, json, os, re, subprocess, sys
 from bai_mau import T
-# Tiến trình con chỉ in giá trị tính được; đáp án đúng nằm ở tiến trình cha, mã được chấm không thấy.
+# Tiến trình con chỉ in giá trị tính được, tiến trình cha so với đáp án.
+# Giới hạn: mã được chấm vẫn đọc được bai_mau.py trong container, nên không chống được mã cố tình gian lận.
+# Muốn dùng để xếp hạng thì chạy từng bài trong container riêng, không gắn thư mục này.
 HARNESS = '''
 def _err(f, *a):
     try: f(*a)
