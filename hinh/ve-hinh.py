@@ -66,7 +66,7 @@ def hinh_diem():
             y += 86
         y += 26
     anh("1-diem-xua-va-nay", ["60 bài viết code, cùng một card:", "model năm trước và model năm nay"], ["Tỉ lệ bài qua mọi ca kiểm thử. Vạch ngang: khoảng tin cậy 95 %."], than,
-        ["Đo 29/12/2026, một card RTX 5090 32 GB, nhiệt độ 0,2, mỗi bài 2 lượt, khoảng Wilson trên", "60 bài. Bài tự soạn, chưa công khai. Hai nhóm khác engine, bản nén và độ dài ngữ cảnh.", "Muse và Mistral: so theo cặp chưa thấy khác biệt."])
+        ["Đo 29/12/2026, một card RTX 5090 32 GB, nhiệt độ 0,2, mỗi bài 2 lượt, khoảng bootstrap", "theo bài. Bài tự soạn, chưa công khai. Hai nhóm khác engine, bản nén và độ dài ngữ cảnh.", "Muse và Mistral: so theo cặp chưa thấy khác biệt."])
 
 
 def hinh_tai():
@@ -110,7 +110,7 @@ def hinh_dai():
     x, y = 64, y + 42
     for m, w in (("qwen4", 400), ("mistral", 0)):
         than += f'<rect x="{x}" y="{y-22}" width="24" height="24" rx="4" fill="{MAU[m]}"/>' + chu(x + 36, y, TEN[m], 26); x += w
-    anh("3-doc-van-ban-dai", ["Đọc một văn bản dài", "mất bao lâu"], ["Từ lúc gửi tới khi có token trả lời đầu tiên. Một yêu cầu", "mỗi lúc, trung vị của 3 lần."], than,
+    anh("3-doc-van-ban-dai", ["Đọc một văn bản dài", "mất bao lâu"], ["Thời gian hoàn tất một yêu cầu chỉ sinh 1 token. Một yêu cầu", "mỗi lúc, trung vị của 3 lần."], than,
         ["Đo 29/12/2026, RTX 5090 32 GB, Basalt 0.11.0. Mỗi model đếm token một cách khác nhau.", "Mistral dùng số buổi tối. Buổi sáng cùng ngày nó đọc chậm hơn tới 15 lần, chưa rõ", "nguyên nhân; cả hai lượt đều có trong bài đầy đủ."])
 
 

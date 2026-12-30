@@ -9,7 +9,7 @@ Kho này đi kèm bài viết [`bai-viet.md`](bai-viet.md). Nó chứa cấu hì
 | `bai-viet.md` | bài đầy đủ |
 | `cau-hinh/` | `compose.yml` và `basalt_config.json` cho engine Basalt 0.11.0 với Muse Glimmer 1.5 30B |
 | `cong-cu/do-luong.py` | đo thông lượng, thời gian chờ chữ đầu, thời gian đọc đầu vào dài; in CSV |
-| `cong-cu/do-tai.py` | đo tải với câu hỏi khoảng 3.000 token, tìm chi tiết trong văn bản dài, đọc ảnh |
+| `cong-cu/do-tai.py` | đo tải với câu hỏi khoảng 3.000 token, tìm một mã trong văn bản dài (sửa ở bản 1.3, chưa chạy lại), đọc ảnh tự tạo |
 | `cong-cu/tinh-so-lieu.py` | tính mọi con số của hai lượt 29/12/2026 từ dòng thô |
 | `cong-cu/tinh-cap.py` | so các model theo cặp trên điểm ngày 20/12/2026 |
 | `du-lieu/` | số thô, xem bảng dưới |

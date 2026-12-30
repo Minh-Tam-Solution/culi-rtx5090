@@ -1,6 +1,8 @@
 # Một card 32 GB và một Mac Mini làm được gì? Ghi chép đo đạc, gồm cả chỗ hỏng
 
-*Bản 1.2, 30/12/2026. Số đo từ 20 đến 30/12/2026.*
+*Bản 1.3, 30/12/2026. Số đo từ 20 đến 30/12/2026.*
+
+*Sửa ở bản 1.3, sau một lượt phản biện kỹ thuật từ bên ngoài: phép tìm chi tiết trong tài liệu dài (mục 4.3) có lỗi thiết kế, nên chúng tôi rút lại kết luận về khả năng tìm đúng; nói rõ lượt 64 yêu cầu đọc ảnh chỉ dùng 6 ảnh tự tạo (mục 5); ghi đúng tên đại lượng ở phép đọc văn bản dài (mục 6.2); đổi khoảng tin cậy của lượt 29/12 sang bootstrap theo bài. Không số đo nào đổi.*
 
 *Thêm ở bản 1.2: thời gian sửa lỗi có công cụ (mục 4.1), phiên nhiều lượt (mục 4.4), mười bài mẫu công khai kèm câu trả lời thô (mục 4.5 và thư mục `goi-thu/`). Kết luận không đổi.*
 
@@ -15,7 +17,7 @@ Chúng tôi chạy model ngôn ngữ trên hai máy của mình: một máy có 
 3. Tốc độ không chia gọn theo dense hay MoE. Qwen4, loại MoE vừa card, nhanh nhất ở mọi mức tải đã đo: 2,3 lần Muse khi có một yêu cầu, 1,5 lần khi có 32. Mistral 95B, loại MoE phải để một phần ở RAM, nhanh hơn Muse khi có ít yêu cầu và khi đọc văn bản dài, nhưng thua xa khi có 32 yêu cầu. Mỗi loại chỉ có hai model, nên đây là so bốn model cụ thể, chưa phải kết luận về hai kiến trúc.
 4. Cùng một model, cùng engine, cùng máy, hai lượt đo trong một ngày lệch nhau 15 lần ở phép đọc văn bản dài. Chúng tôi suýt kết luận sai vì lượt đầu. Mục 6.2 ghi lại cả hai.
 5. Với câu hỏi khoảng 3.000 token, card này phục vụ 32 yêu cầu cùng lúc không lỗi trong bài thử, nhưng thời gian chờ trung vị tăng từ 6,3 giây (4 yêu cầu) lên 29,1 giây.
-6. Đọc ảnh là chỗ yếu. Bài thử 64 ảnh đạt, vậy mà hôm sau, lúc bộ nhớ GPU gần đầy, máy ghi 1.133 dòng từ chối đọc ảnh trong khoảng một giờ.
+6. Đọc ảnh là chỗ yếu. 64 yêu cầu trên 6 ảnh tự tạo không ghi nhận lỗi gọi, vậy mà hôm sau, lúc bộ nhớ GPU gần đầy, nhật ký máy có 1.133 dòng báo thiếu bộ nhớ cho bộ đọc ảnh trong khoảng một giờ.
 
 Bộ bài của chúng tôi nhỏ và gần chạm trần. Nó đủ để loại một model yếu hơn hẳn, chưa đủ để xếp hạng các model đứng đầu.
 
@@ -132,7 +134,7 @@ Vài từ dùng trong bài:
 
 **Chất lượng.** 60 bài Python tự soạn, bốn nhóm bằng nhau: thuật toán, phân tích cú pháp, sửa lỗi, nghiệp vụ. Mỗi bài có bộ ca kiểm thử ẩn; mã của model chạy trong container không có mạng. Một lượt chỉ tính là đạt khi qua mọi ca. Dự kiến mỗi bài 2 lượt ở nhiệt độ 0,2 (riêng Qwen4 ngày 20/12 là 4 lượt) và 1 lượt ở nhiệt độ 0, trần trả lời 14.000 token. Bộ chấm cấm một số thư viện; lời giải dùng thư viện bị cấm tính là trượt.
 
-**Thống kê.** So theo cặp, đơn vị là bài chứ không phải lượt. Khoảng tin cậy 95 % bằng bootstrap 10.000 lần trên bài; giá trị p bằng hoán vị dấu 20.000 lần. Chúng tôi không hiệu chỉnh cho việc so nhiều cặp, nên các p quanh 0,05 chỉ nên đọc là gợi ý. Với lượt 29/12, điểm của từng model kèm khoảng Wilson 95 % tính trên 60 bài, không phải trên 120 lượt, vì hai lượt của cùng một bài không độc lập.
+**Thống kê.** So theo cặp, đơn vị là bài chứ không phải lượt. Khoảng tin cậy 95 % bằng bootstrap 10.000 lần trên bài; giá trị p bằng hoán vị dấu 20.000 lần. Chúng tôi không hiệu chỉnh cho việc so nhiều cặp, nên các p quanh 0,05 chỉ nên đọc là gợi ý. Với lượt 29/12, khoảng tin cậy 95 % của từng model cũng là bootstrap theo bài: rút lại cả bài, hai lượt của một bài luôn đi cùng nhau. (Bản 1.2 dùng khoảng Wilson, chỉ là xấp xỉ vì điểm mỗi bài có thể là 0, 0,5 hoặc 1.) Các khoảng này chỉ nói về bộ đề tự soạn của chúng tôi.
 
 **Tải.** Mỗi mức gửi số yêu cầu bằng 3 lần số luồng. Mỗi yêu cầu khoảng 3.000 token, mở đầu bằng một số ngẫu nhiên để không dùng lại bộ đệm, và có một phép cộng để kiểm câu trả lời đúng hay sai.
 
@@ -180,12 +182,23 @@ Chúng tôi chọn Muse vì hai lý do. Nó hơn model cũ một khoảng khó g
 
 Cùng 60 bài, cùng Basalt 0.11.0, cùng tham số, suy luận thấp cho cả bốn, 8 yêu cầu cùng lúc, đủ 120 mẫu ở nhiệt độ 0,2 và 60 mẫu ở nhiệt độ 0, không có cuộc gọi lỗi. Ba model đầu chấm buổi sáng, Qwen3.8 chấm buổi tối:
 
-| Model | Nhiệt độ 0,2 (KTC Wilson 95 %) | Nhiệt độ 0 (KTC Wilson 95 %) | Ca kiểm thử đạt | Độ dài trả lời trung bình | Thời gian mỗi bài: trung vị, trung bình |
+| Model | Nhiệt độ 0,2 (KTC 95 %) | Nhiệt độ 0 (KTC 95 %) | Ca kiểm thử đạt | Độ dài trả lời trung bình | Thời gian mỗi bài: trung vị, trung bình |
 |---|---|---|---|---|---|
-| Muse 30B | 91,7 % (81,9–96,4) | 90,0 % (79,9–95,3) | 92,8 % | 1.127 token | 6,4 s, 8,4 s |
-| Mistral 5 Nano 95B | 92,5 % (83,0–96,9) | 96,7 % (88,6–99,1) | 95,2 % | 3.829 token | 45,8 s, 88,5 s |
-| Qwen4 35B-A3B | 70,8 % (58,4–80,8) | 68,3 % (55,8–78,7) | 83,8 % | 3.112 token | 5,1 s, 11,0 s |
-| Qwen3.8 27B | 80,0 % (68,2–88,2) | 76,7 % (64,6–85,6) | 90,4 % | 4.896 token | 26,7 s, 38,3 s |
+| Muse 30B | 91,7 % (85,8–96,7) | 90,0 % (81,7–96,7) | 92,8 % | 1.127 token | 6,4 s, 8,4 s |
+| Mistral 5 Nano 95B | 92,5 % (86,7–97,5) | 96,7 % (91,7–100) | 95,2 % | 3.829 token | 45,8 s, 88,5 s |
+| Qwen4 35B-A3B | 70,8 % (60,8–80,0) | 68,3 % (56,7–80,0) | 83,8 % | 3.112 token | 5,1 s, 11,0 s |
+| Qwen3.8 27B | 80,0 % (70,8–88,3) | 76,7 % (65,0–86,7) | 90,4 % | 4.896 token | 26,7 s, 38,3 s |
+
+Cùng số liệu đó, đếm theo bài ở nhiệt độ 0,2, mỗi bài hai lượt:
+
+| Model | Đạt cả 2 lượt | Đạt 1 lượt | Trượt cả 2 | Tổng lượt đạt |
+|---|---|---|---|---|
+| Muse 30B | 52 | 6 | 2 | 110/120 |
+| Mistral 5 Nano 95B | 53 | 5 | 2 | 111/120 |
+| Qwen4 35B-A3B | 35 | 15 | 10 | 85/120 |
+| Qwen3.8 27B | 44 | 8 | 8 | 96/120 |
+
+Có 32 bài cả Muse lẫn Qwen4 đều đạt hai lượt. Muse đạt cả hai trong khi Qwen4 trượt cả hai ở 9 bài; chiều ngược lại có một bài (`b11`). Hai lượt chưa đủ để nói về độ ổn định lâu dài.
 
 | So theo cặp, 29/12, nhiệt độ 0,2 | Chênh (điểm %) | KTC 95 % | p |
 |---|---|---|---|
@@ -236,13 +249,15 @@ Mục 6.2 có một con số cao hơn (1.895 token/giây ở 32 luồng). Phép 
 
 Đo ngày 26/12.
 
-| Độ dài | Yêu cầu cùng lúc | Thời gian chờ trung vị | Tìm đúng |
+| Độ dài | Yêu cầu cùng lúc | Thời gian chờ trung vị | Yêu cầu hoàn tất |
 |---|---|---|---|
 | ~107 nghìn token | 4 | 42,9 s | 4/4 |
 | ~194 nghìn token | 2 | 68,9 s | 2/2 |
 | ~399 nghìn token | 1 | 118,6 s | 1/1 |
 
-Đây là phép thử dễ: một chi tiết, văn bản lặp, vài lượt. Nó cho biết máy chạy được, không chứng minh model hiểu tốt tài liệu dài.
+Bảng này chỉ cho biết máy xử lý được đầu vào khoảng 399 nghìn token, ở một lượt. Nó **không** cho biết model có tìm đúng chi tiết trong tài liệu dài hay không.
+
+Bản 1.2 ghi cột cuối là «tìm đúng». Chúng tôi rút lại cách ghi đó vì phép thử có lỗi: phần số của mã cần tìm lặp lại ở mọi dòng của văn bản, và dòng chứa mã luôn nằm ở một phần ba tài liệu. Model có thể trả lời đúng mà không cần tìm. `do-tai.py` trong kho này đã sửa: mã độc lập với phần nền, vị trí ngẫu nhiên, có 6 mã gây nhiễu, một phần tư số văn bản không chứa đáp án, và phải khớp toàn bộ. Chúng tôi **chưa chạy lại** bằng bản mới.
 
 ### 4.4. Phiên nhiều lượt
 
@@ -279,7 +294,9 @@ Bảy câu chạm trần của Gemma 4 trên Mac Mini cho thấy máy đỡ cầ
 | Thêm `--vision-cache-mib 256` | 0/8 | 0/16 | lỗi 16/32 | không chạy |
 | Thêm `/tmp` 8 GB (trước là 1 GB) | 0/8 | 0/16 | 0/32 | 0/64 |
 
-Nếu dừng ở bảng này thì kết luận sẽ là «đã sửa xong». Hôm sau, từ khoảng 12:22 đến 13:22, bộ nhớ GPU lên trên 31,6 GB và máy ghi 1.133 dòng «không còn bộ nhớ cho bộ đọc ảnh».
+Bảng đếm **lỗi gọi**, tức là yêu cầu không có câu trả lời. Các yêu cầu xoay vòng trên 6 ảnh tự tạo, nên 0/64 nghĩa là 64 lượt trên 6 ảnh, không phải 64 ảnh khác nhau. Chúng tôi chưa tìm lại được số lượt đọc sai nội dung của đợt đó, nên bảng không nói gì về độ chính xác.
+
+Nếu dừng ở bảng này thì kết luận sẽ là «đã sửa xong». Hôm sau, từ khoảng 12:22 đến 13:22, bộ nhớ GPU lên trên 31,6 GB và máy ghi 1.133 dòng «không còn bộ nhớ cho bộ đọc ảnh». Đây là số dòng nhật ký, không phải số yêu cầu: một yêu cầu có thể ghi nhiều dòng hoặc được gửi lại, nên chưa tính được tỉ lệ lỗi.
 
 Theo dõi mỗi 30 phút cho thấy bộ nhớ không chỉ tăng một chiều. Lúc 13:22 nó đã giảm từ 31,8 xuống 21,6 GB mà container không khởi động lại. Điều này khớp với tài liệu của engine: vùng đệm phình và co theo các cuộc hội thoại đang giữ. Cách giải thích hợp lý nhất của chúng tôi là khi nhiều hội thoại dài chiếm gần hết card, bộ đọc ảnh không còn chỗ. Chúng tôi **chưa chứng minh** được điều đó. Bước kế tiếp là giữ sẵn 4 GB bằng `--vram-reserve-mib 4096` rồi đo lại.
 
@@ -333,7 +350,7 @@ Hai model dense (Muse 30B, Qwen3.8 27B) và hai model MoE (Qwen4 35B-A3B nằm g
 | 16 | 82 tok/s, chờ 0,47 / 0,48 s | chưa đo | 151 tok/s, chờ 0,18 / 0,22 s | 63 tok/s, chờ 0,63 / 0,68 s |
 | 32 | 66 tok/s, chờ 0,87 / 0,89 s | 43 tok/s, chờ 2,03 / 2,51 s | 98 tok/s, chờ 0,31 / 0,32 s | 38 tok/s, chờ 1,39 / 1,40 s |
 
-**Đọc đầu vào dài.** Cùng kiểu văn bản, nhưng mỗi model tách từ khác nhau: hai model Qwen đếm ra nhiều token hơn Muse khoảng 1,4 lần. Người dùng quan tâm số giây cho cùng một văn bản, nên cột chính là giây; trong ngoặc là số token model đó đếm được.
+**Đọc đầu vào dài.** Cùng kiểu văn bản, nhưng mỗi model tách từ khác nhau: hai model Qwen đếm ra nhiều token hơn Muse khoảng 1,4 lần. Người dùng quan tâm số giây cho cùng một văn bản, nên cột chính là giây; trong ngoặc là số token model đó đếm được. Số giây là thời gian hoàn tất một yêu cầu chỉ sinh 1 token, không phải mốc token đầu tiên: máy chủ không báo mốc đó cho Mistral, nên chúng tôi dùng cùng một đại lượng cho cả bốn model.
 
 | Cỡ văn bản (số lần thử: 3) | Muse | Qwen3.8 | Qwen4 | Mistral |
 |---|---|---|---|---|
@@ -403,7 +420,7 @@ Với Muse, model phụ chỉ có ích khi ít người dùng. Tài liệu engin
 
 Muse và Qwen4 lặp lại được trong khoảng 15 %. Mistral lượt tối cũng gần lượt 20/12, trừ mức một luồng nhanh hơn 26 %. Lượt sáng thì lệch hẳn. Bài học cho người đo: một lượt trông hợp lý vẫn có thể sai, nên đối chiếu với một lượt khác ngày trước khi kết luận.
 
-**Tốc độ chưa phải thời gian xong việc.** Trên bộ 60 bài, cùng 8 yêu cầu một lúc, Qwen4 sinh chữ nhanh gấp 2,2 lần Muse (304 so với 137 token/giây) nhưng trả lời dài gấp 2,8 lần. Kết quả là bài điển hình Qwen4 xong sớm hơn (trung vị 5,1 so với 6,4 giây), còn tính trung bình thì lâu hơn (11,0 so với 8,4 giây), vì có những bài nó trả lời rất dài. Và nó đạt ít bài hơn.
+**Tốc độ chưa phải thời gian xong việc.** Trên bộ 60 bài, cùng 8 yêu cầu một lúc, Qwen4 sinh chữ nhanh gấp 2,2 lần Muse (304 so với 137 token/giây) nhưng trả lời dài gấp 2,8 lần. Kết quả là bài điển hình Qwen4 xong sớm hơn (trung vị 5,1 so với 6,4 giây), còn tính trung bình thì lâu hơn (11,0 so với 8,4 giây), vì có những bài nó trả lời rất dài: 5 % lượt chậm nhất của Qwen4 mất từ 47 giây, của Muse từ 21 giây. Thời gian này tính cả lượt trượt. Và nó đạt ít bài hơn.
 
 ### 6.3. Khi nào dùng loại nào
 
@@ -414,7 +431,7 @@ Muse và Qwen4 lặp lại được trong khoảng 15 %. Mistral lượt tối c
 | Nhiều người cùng lúc | model nằm gọn trong card, rồi đo | ở 32 yêu cầu, Qwen4 nhanh nhất, Muse thứ hai; Mistral để một phần ở RAM tụt xuống gần bằng Qwen3.8, hai model chậm nhất |
 | Card vừa khít một model, không có RAM dư | dense | trong lượt đo, model dense 30 tỉ chiếm ít VRAM và RAM nhất |
 | Card nhỏ, RAM nhiều, muốn model lớn hơn card | MoE để bớt ở RAM | chạy được model 95 tỉ trên card 32 GB, và với ít yêu cầu thì không chậm hơn model 30 tỉ; phải tự đo vài lượt vì tốc độ của chúng tôi dao động lớn |
-| Sai thì tốn công sửa | model đạt điểm cao nhất trên việc của bạn, loại nào cũng được | ở đây Muse (dense) hơn Qwen4 (MoE) và Qwen3.8 (dense), còn Mistral (MoE) ngang Muse |
+| Sai thì tốn công sửa | model đạt điểm cao nhất trên việc của bạn, loại nào cũng được | ở đây Muse (dense) hơn Qwen4 (MoE) và Qwen3.8 (dense), còn Mistral (MoE) và Muse chưa phân biệt được trên bộ này |
 | Máy còn phải đọc ảnh hoặc chạy dịch vụ khác | loại nào chừa được nhiều VRAM hơn | bài học ở mục 5 |
 
 Nói gọn lại lợi và hại, trong phạm vi những gì chúng tôi đo. **Dense**: lợi ở chỗ gọn bộ nhớ, tốc độ dễ đoán; hại ở chỗ chậm và tốn điện khi chỉ có một người, và đọc văn bản dài chậm dần. **MoE vừa card**: lợi ở tốc độ và điện mỗi token; hại ở chỗ tốn thêm chỗ chứa. **MoE lớn hơn card**: lợi ở chỗ mở được model lớn mà vẫn nhanh khi ít người; hại ở chỗ tụt khi nhiều người và khó đoán.
@@ -443,7 +460,7 @@ Chúng tôi còn giữ nhật ký tháng 10/2025, trên cùng loại card RTX 50
 | Cỡ model dùng hằng ngày | 14–20 tỉ tham số | 30 tỉ; chạy thử được model 95 tỉ (MoE) |
 | Điểm 60 bài viết code, chấm ngày 29/12/2026 | 9,2 % · 9,2 % · 44,2 % | 91,7 % (Muse 30B) |
 | Tốc độ một luồng, model cỡ 30 tỉ | 19–21 token/giây (Qwen2.5 32B) | 179–185 token/giây (Muse 30B) |
-| Ngữ cảnh | cấu hình ghi 8.192 token | đã chạy tới ~399 nghìn token |
+| Ngữ cảnh | cấu hình ghi 8.192 token | đã xử lý một đầu vào ~399 nghìn token |
 | Nhiều người cùng lúc | không có số đo | 32 yêu cầu, 0 lỗi trong bài thử |
 | Đọc ảnh | không có trong ba model hằng ngày | có, còn lỗi ở mục 5 |
 | Việc giao cho máy | dịch, soạn nháp ngắn | thêm viết và sửa mã có kiểm thử, đọc tài liệu dài |
@@ -452,12 +469,12 @@ Trừ dòng điểm 60 bài, hai thời điểm dùng phép thử khác nhau: đ
 
 **Cho model cũ làm bài hôm nay.** Năm 2025 chúng tôi không có bộ chấm viết code. Sáng 29/12/2026, chúng tôi cho ba model đó làm đúng 60 bài, mỗi model đủ 180 mẫu, không cuộc gọi nào lỗi:
 
-| Model | Loại | Đạt đủ, nhiệt độ 0,2 (KTC Wilson 95 %) | Đạt đủ, nhiệt độ 0 | Ca kiểm thử đạt | Thời gian mỗi bài, trung vị |
+| Model | Loại | Đạt đủ, nhiệt độ 0,2 (KTC 95 %) | Đạt đủ, nhiệt độ 0 | Ca kiểm thử đạt | Thời gian mỗi bài, trung vị |
 |---|---|---|---|---|---|
-| Qwen2.5 14B | dense | 9,2 % (4,1–19,1) | 10,0 % | 34 % | 3,9 s |
-| Qwen2.5-Coder 14B | dense | 9,2 % (4,1–19,1) | 8,3 % | 38 % | 4,0 s |
-| gpt-oss 20B, suy luận thấp | MoE | 44,2 % (32,3–56,7) | 46,7 % | 71 % | 6,0 s |
-| *Muse 30B, để so* | dense | 91,7 % (81,9–96,4) | 90,0 % | 93 % | 6,4 s |
+| Qwen2.5 14B | dense | 9,2 % (3,3–16,7) | 10,0 % | 34 % | 3,9 s |
+| Qwen2.5-Coder 14B | dense | 9,2 % (2,5–16,7) | 8,3 % | 38 % | 4,0 s |
+| gpt-oss 20B, suy luận thấp | MoE | 44,2 % (32,5–55,8) | 46,7 % | 71 % | 6,0 s |
+| *Muse 30B, để so* | dense | 91,7 % (85,8–96,7) | 90,0 % | 93 % | 6,4 s |
 
 ![Điểm 60 bài của model năm 2025 và 2026](hinh/1-diem-xua-va-nay.png)
 
@@ -517,7 +534,7 @@ Mỗi engine được thử với model và số bài khác nhau, nên bảng n�
 |---|---|---|
 | Bản nén, ngữ cảnh | Q4_K_M, 16.384 | NVFP4, 131.072 |
 | Yêu cầu cùng lúc | 1 | 8 |
-| Đạt đủ (KTC Wilson 95 %) | 60,0 % (47,4–71,4) | 68,3 % (55,8–78,7) |
+| Đạt đủ (KTC 95 %) | 60,0 % (48,3–71,7) | 68,3 % (56,7–80,0) |
 | Tốc độ mỗi yêu cầu, trung bình | 256 tok/s | 304 tok/s |
 | Trả lời bị cắt vì chạm trần 14.000 token | 8 trong 61 mẫu | 0 trong 180 mẫu |
 
@@ -536,8 +553,8 @@ Chúng tôi chia theo mức bằng chứng, để người đọc biết chỗ n
 | Việc | Doanh nghiệp | Cá nhân | Căn cứ |
 |---|---|---|---|
 | Viết và sửa mã nhỏ, có bộ kiểm thử | trợ lý cho đội dev, người đọc lại trước khi đưa vào | công cụ tự động, học lập trình | **đã đo**: 90,0 % và 91,7 % ở bộ 60 bài; 33/33 và 23/24 ở bài sửa lỗi, suy luận thấp |
-| Tra và trích ý trong tài liệu dài | hợp đồng, quy trình, biên bản | sách, tài liệu học | **đo một phần**: tìm đúng chi tiết tới ~400 nghìn token, nhưng phép thử dễ |
-| Đọc chữ trong ảnh, hoá đơn, đơn hàng | nhập liệu nháp, có người đối chiếu | ghi chi tiêu, chép tài liệu | **đo một phần**: đọc đúng ảnh tự tạo; ảnh chụp thật chưa đo, và còn lỗi bộ nhớ ở mục 5 |
+| Tra và trích ý trong tài liệu dài | hợp đồng, quy trình, biên bản | sách, tài liệu học | **đo một phần**: máy xử lý được đầu vào tới ~399 nghìn token; khả năng tìm đúng chi tiết thì chưa đo được (mục 4.3) |
+| Đọc chữ trong ảnh, hoá đơn, đơn hàng | nhập liệu nháp, có người đối chiếu | ghi chi tiêu, chép tài liệu | **đo một phần**: 64 lượt trên 6 ảnh tự tạo không có lỗi gọi; ảnh chụp thật và tỉ lệ đọc sai chưa đo, và còn lỗi bộ nhớ ở mục 5 |
 | Tóm tắt, soạn nháp, dịch | thư, thông báo, biên bản | ghi chú, thư từ | **chưa đo chất lượng** bằng bộ chấm; cần người đọc lại |
 | Xử lý hàng loạt ban đêm | phân loại, gắn nhãn, trích trường | dọn kho ghi chú | **suy ra** từ khoảng 1.000 token/giây ở 32 luồng với câu hỏi 3.000 token; điện mỗi token cũng thấp nhất khi gom nhiều việc |
 | Hỏi đáp trên kho tài liệu riêng | quy trình, chính sách | kho ghi chú cá nhân | **suy ra**: cần thêm bước tìm kiếm, bài này không đo |
@@ -572,7 +589,7 @@ Chúng tôi chia theo mức bằng chứng, để người đọc biết chỗ n
 - Tốc độ đọc đầu vào của Mistral lệch 15 lần giữa sáng và tối cùng ngày. Đã loại trừ trần RAM một mình, chưa tìm ra nguyên nhân.
 - Bộ chấm cấm một số thư viện. Chúng tôi chưa tách riêng số bài trượt vì luật này.
 - Bản dựng của chúng tôi tự báo mã `8cc852895c`. Đó là commit gộp trong kho riêng của chúng tôi, nên không tra được trên kho gốc; mã nguồn engine giống tag v0.11.0 (`14a54d72`).
-- Bài thử tải dùng văn bản lặp, dễ hơn việc thật.
+- Bài thử tải dùng văn bản lặp, dễ hơn việc thật. Phép tìm chi tiết ở mục 4.3 có lỗi thiết kế và chưa chạy lại.
 - Trong lúc đo tải ở mục 4.2 và 4.3, máy vẫn phục vụ người dùng thật, nên thời gian có thể bị nhiễu.
 - Tệp cấu hình ở mục 2.2 là bản rút gọn của cấu hình đang chạy; bản rút gọn này chưa được dựng thử từ đầu.
 
@@ -591,6 +608,7 @@ Bộ 60 bài gốc chưa công khai, vì chúng tôi còn dùng để chọn mod
 ## 11. Câu hỏi còn mở
 
 - Giữ sẵn VRAM có hết lỗi đọc ảnh không, và mất bao nhiêu tốc độ?
+- Với phép thử đã sửa ở mục 4.3, model tìm đúng chi tiết tới độ dài nào?
 - `int8` và `nvfp4` cho bộ đệm khác nhau thật không? Với 60 bài, chúng tôi chưa đủ mẫu để kết luận.
 - Trên 32 yêu cầu cùng lúc, hoặc với câu hỏi dài, Muse có đuổi kịp Qwen4 không? Ở 32 yêu cầu với câu hỏi ngắn thì chưa.
 - Mistral đọc đầu vào chậm đi vì thứ tự đo hay vì bộ nhớ đệm? Cách thử: giữ trần 64 GB, chạy thông lượng trước rồi đo đọc dài.

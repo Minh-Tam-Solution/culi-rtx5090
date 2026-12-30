@@ -26,12 +26,6 @@ def phan_vi(xs, q):
     return xs[max(0, math.ceil(q * len(xs)) - 1)]
 
 
-def wilson(dat, n, z=1.96):
-    p, d = dat / n, 1 + z * z / n
-    c, h = (p + z * z / 2 / n) / d, z * math.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / d
-    return 100 * p, 100 * (c - h), 100 * (c + h)
-
-
 def tai():
     """{(model, đoán trước, luồng): số liệu}. Tổng token/giây = token ra của cả đợt / thời gian cả đợt."""
     nhom = defaultdict(list)
@@ -82,13 +76,20 @@ def dien(t):
     return {k: dict(mau=len(w), watt=st.mean(w), joule=st.mean(w) * t[k[0], 1, k[1]]["giay"] / t[k[0], 1, k[1]]["token"]) for k, w in nhom.items() if (k[0], 1, k[1]) in t}
 
 
+def khoang_bai(v, boots=10000):
+    """Bootstrap theo bài: rút lại cả bài, nên các lượt của một bài luôn đi cùng nhau."""
+    n, g = len(v), random.Random(1)
+    bs = sorted(sum(g.choices(v, k=n)) / n for _ in range(boots))
+    return 100 * sum(v) / n, 100 * bs[int(.025 * boots)], 100 * bs[int(.975 * boots) - 1]
+
+
 def diem():
-    """{cột: (đạt trung bình %, dưới, trên)}. Wilson với n = số BÀI: hai lượt của một bài không độc lập."""
+    """{cột: (đạt trung bình %, dưới, trên)}. Khoảng tin cậy bootstrap theo bài."""
     rows, kq = doc("diem"), {}
     for c in rows[0] if rows else []:
         if c != "bai":
             v = [float(r[c]) for r in rows if r[c] != ""]
-            kq[c] = wilson(sum(v), len(v))
+            kq[c] = khoang_bai(v)
     return kq
 
 
@@ -102,7 +103,7 @@ def cap(a, b, boots=10000, hoan_vi=20000):
 
 
 if __name__ == "__main__":
-    assert [round(x, 1) for x in wilson(9, 10)] == [90.0, 59.6, 98.2] and phan_vi([1, 2, 3], .95) == 3
+    assert khoang_bai([1.0] * 5) == (100, 100, 100) and khoang_bai([0, .5, 1] * 20)[1] < 50 < khoang_bai([0, .5, 1] * 20)[2] and phan_vi([1, 2, 3], .95) == 3
     t = tai()
     MODEL = list(dict.fromkeys(k[0] for k in t))
     print("== Tải: trả lời đúng 512 token, 3 đợt mỗi mức")
@@ -124,9 +125,15 @@ if __name__ == "__main__":
     for (m, n), v in sorted(dien(t).items(), key=lambda x: (MODEL.index(x[0][0]), x[0][1])):
         print(f"{m:8}{n:3} luồng: {v['watt']:.0f} W ({v['mau']} mẫu), {v['joule']:.2f} J/token")
     print("== Bộ nhớ"); [print(*r.values()) for r in doc("bo-nho")]
-    print("== Điểm: % đạt [Wilson 95 %, n = số bài]; đuôi _t0 là nhiệt độ 0")
+    print("== Điểm: % đạt [bootstrap 95 % theo bài]; đuôi _t0 là nhiệt độ 0")
     for k, v in diem().items():
         print(f"{k:24} {v[0]:.1f} [{v[1]:.1f}; {v[2]:.1f}]")
+    print("== Nhiệt độ 0,2: số bài đạt cả 2 lượt, đạt 1 lượt, trượt cả 2")
+    rows = doc("diem")
+    for c in rows[0] if rows else []:
+        if c != "bai" and not c.endswith("_t0"):
+            v = [float(r[c]) for r in rows if r[c] != ""]
+            print(f"{c:24} {v.count(1)} {v.count(.5)} {v.count(0)}")
     print("== Điểm từng phần: % ca kiểm thử đạt, trung bình trên bài")
     tp = doc("diem-tung-phan")
     for c in list(tp[0])[1:] if tp else []:
